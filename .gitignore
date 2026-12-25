@@ -1,0 +1,4 @@
+config/
+*.token
+.env
+__pycache__/

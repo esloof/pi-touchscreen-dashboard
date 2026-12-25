@@ -1,0 +1,27 @@
+# Home Assistant + Matter Server op een Raspberry Pi 5 (arm64).
+# Beide containers gebruiken het host-netwerk: Matter heeft IPv6 en mDNS op het lokale netwerk nodig.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host            # web op poort 8123
+    environment:
+      - TZ=Europe/Amsterdam
+    volumes:
+      - ./config/homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro      # Bluetooth van de Pi
+
+  matter-server:
+    image: ghcr.io/home-assistant-libs/python-matter-server:stable
+    container_name: matter-server
+    restart: unless-stopped
+    network_mode: host            # websocket op poort 5580
+    security_opt:
+      - apparmor=unconfined
+    environment:
+      - TZ=Europe/Amsterdam
+    volumes:
+      - ./config/matter-server:/data
+      - /run/dbus:/run/dbus:ro
