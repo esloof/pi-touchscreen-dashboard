@@ -1,11 +1,11 @@
-"""Zet het dashboard (YAML) in Home Assistant via de websocket-API.
+"""Push the dashboard (YAML) to Home Assistant through the websocket API.
 
-Maakt het dashboard 'touch-screen' aan als het nog niet bestaat, registreert de
-resources (grote klok + kiosk-mode) en slaat de configuratie op.
+Creates the 'touch-screen' dashboard if it does not exist yet, registers the
+resources (big clock + kiosk-mode) and saves the configuration.
 
-Gebruik: draai het in de homeassistant-container (die heeft aiohttp en PyYAML):
+Usage: run it inside the homeassistant container (which has aiohttp and PyYAML):
   docker cp homeassistant/dashboards/touchscreen.yaml homeassistant:/tmp/touchscreen.yaml
-  docker exec -i -e HA_TOKEN="<langlevend token>" homeassistant \
+  docker exec -i -e HA_TOKEN="<long-lived token>" homeassistant \\
       python3 - /tmp/touchscreen.yaml < scripts/push_dashboard.py
 """
 import asyncio
@@ -18,7 +18,7 @@ import yaml
 HA_URL = os.environ.get("HA_URL", "ws://localhost:8123")
 TOKEN = os.environ["HA_TOKEN"]
 URL_PATH = "touch-screen"
-RESOURCES = ["/local/groot-klok-card.js?v=1", "/local/kiosk-mode.js?v=16.1.0"]
+RESOURCES = ["/local/big-clock-card.js?v=1", "/local/kiosk-mode.js?v=16.1.0"]
 
 
 async def main(path: str) -> None:
@@ -29,7 +29,7 @@ async def main(path: str) -> None:
             await ws.receive_json()
             await ws.send_json({"type": "auth", "access_token": TOKEN})
             if (await ws.receive_json())["type"] != "auth_ok":
-                sys.exit("Inloggen mislukt: controleer HA_TOKEN")
+                sys.exit("Authentication failed: check HA_TOKEN")
             msg_id = 0
 
             async def call(msg: dict) -> dict:
@@ -55,7 +55,7 @@ async def main(path: str) -> None:
                             "show_in_sidebar": True, "require_admin": False, "mode": "storage"})
 
             result = await call({"type": "lovelace/config/save", "url_path": URL_PATH, "config": config})
-            print("Opgeslagen" if result["success"] else f"Fout: {result.get('error')}")
+            print("Saved" if result["success"] else f"Error: {result.get('error')}")
 
 
 if __name__ == "__main__":

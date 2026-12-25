@@ -1,3 +1,3 @@
-# Voeg deze regel toe aan ~/.config/labwc/autostart (Raspberry Pi OS met labwc/Wayland).
-# lwrespawn start Chromium opnieuw als het afsluit (handig: Alt+F4 = terug naar het dashboard).
-/usr/bin/lwrespawn /home/<gebruiker>/pi-touchscreen-dashboard/kiosk/kiosk.sh &
+# Add this line to ~/.config/labwc/autostart (Raspberry Pi OS with labwc/Wayland).
+# lwrespawn restarts Chromium when it exits (handy: Alt+F4 = back to the dashboard).
+/usr/bin/lwrespawn /home/<user>/pi-touchscreen-dashboard/kiosk/kiosk.sh &

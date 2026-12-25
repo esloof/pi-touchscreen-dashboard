@@ -1,10 +1,10 @@
 #!/bin/bash
-# Start Chromium schermvullend (kioskmodus) op het Home Assistant-dashboard.
-# Gebruik:  HA_URL=http://<ip-van-de-pi>:8123 ./kiosk.sh
+# Start Chromium full screen (kiosk mode) on the Home Assistant dashboard.
+# Usage:  HA_URL=http://<pi-ip-address>:8123 ./kiosk.sh
 HA_URL="${HA_URL:-http://localhost:8123}"
-URL="$HA_URL/touch-screen/thuis"
+URL="$HA_URL/touch-screen/home"
 
-# wacht tot Home Assistant reageert (max. 3 minuten)
+# wait until Home Assistant responds (max. 3 minutes)
 for i in $(seq 1 90); do
   curl -s -o /dev/null --max-time 2 "$HA_URL/" && break
   sleep 2

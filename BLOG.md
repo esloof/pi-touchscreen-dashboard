@@ -1,106 +1,105 @@
-# Een Raspberry Pi als lichtknop: Matter-lampen bedienen via een touchscreen
+# A Raspberry Pi as a light switch: controlling Matter lights from a touchscreen
 
-*Kerstmiddag 2026: een middag knutselen met een Raspberry Pi 5, Home Assistant en een AI-assistent in de terminal.*
+*Christmas afternoon 2026: an afternoon of tinkering with a Raspberry Pi 5, Home Assistant and an AI assistant in the terminal.*
 
-![Het dashboard op het 10-inch touchscreen](images/touchscreen-dashboard.png)
+![The dashboard on the 10-inch touchscreen](images/touchscreen-dashboard.png)
 
-Naast mijn bureau staat een Raspberry Pi 5 met een 10-inch touchscreen. Dat scherm deed eigenlijk niets. Mijn
-SwitchBot-vloerlamp bedien ik met Alexa, maar soms wil je gewoon een knop. Het doel: **een schermvullende app op
-het touchscreen waarmee ik mijn lampen aan en uit zet**, met de tijd en het weer erbij.
+Next to my desk sits a Raspberry Pi 5 with a 10-inch touchscreen. That screen wasn't doing much. I control my
+SwitchBot floor lamp with Alexa, but sometimes you just want a button. The goal: **a full-screen app on the
+touchscreen to switch my lights on and off**, with the time and the weather alongside.
 
-Ik heb het grootste deel van het werk laten doen door **Claude Code**, de AI-assistent van Anthropic die in de
-terminal draait. Ik gaf de opdrachten in gewoon Nederlands, Claude voerde de commando's uit en hield onderweg mijn
-installatielogboek bij.
+I let **Claude Code**, Anthropic's AI assistant that runs in the terminal, do most of the work. I gave instructions in
+plain language, Claude ran the commands and kept my installation log up to date along the way.
 
-## De hardware
+## The hardware
 
-- **Raspberry Pi 5** (8 GB), start van een NVMe-SSD
-- **10,1-inch touchscreen**, 1280×800, via HDMI en USB-touch
-- **SwitchBot RGBICWW Floor Lamp**, een Matter-lamp via wifi
-- **Amazon Echo Dot (6e generatie)**, waar de lamp al aan gekoppeld was
+- **Raspberry Pi 5** (8 GB), booting from an NVMe SSD
+- **10.1-inch touchscreen**, 1280×800, via HDMI and USB touch
+- **SwitchBot RGBICWW Floor Lamp**, a Wi-Fi Matter light
+- **Amazon Echo Dot (6th generation)**, which the lamp was already paired with
 
-## Stap 1: kies je gereedschap
+## Step 1: pick your tools
 
-Mijn eerste vraag: gebruik ik Claude via de commandline, de VS Code-extensie of de desktop-app? Het antwoord:
-het is overal dezelfde Claude Code, alleen de verpakking verschilt. Ik werk in **VS Code met de Claude-extensie**,
-zodat ik de wijzigingen naast de code zie.
+My first question: should I use Claude from the command line, the VS Code extension or the desktop app? The answer:
+it's the same Claude Code everywhere, only the packaging differs. I work in **VS Code with the Claude extension**, so I
+can see the changes next to the code.
 
-Eerste les meteen bij de installatie: ik had VS Code gedownload als `x64`-bestand. Dat werkt niet op een Pi, want die
-heeft een ARM-processor. Claude gebruikte in plaats daarvan het `arm64`-pakket uit de pakketbron van Raspberry Pi OS
-(`sudo apt install code`), en daarmee komen updates ook gewoon mee.
+The first lesson came right at installation time: I had downloaded VS Code as an `x64` package. That doesn't run on a
+Pi, which has an ARM processor. Instead, Claude installed the `arm64` package from the Raspberry Pi OS repository
+(`sudo apt install code`), so updates come in automatically as well.
 
-## Stap 2: Alexa of Home Assistant?
+## Step 2: Alexa or Home Assistant?
 
-Kun je je lampen via Alexa aansturen vanaf de Pi? Niet echt: Amazon heeft geen lokale API, alleen omwegen via de cloud
-die regelmatig stukgaan. Het slimme alternatief is **Matter multi-admin**. Een Matter-apparaat kan aan meerdere systemen
-tegelijk gekoppeld zijn. In de Alexa-app vraag je bij de lamp onder *Andere assistenten en apps* een koppelcode op, en
-daarmee voeg je hem ook toe aan een tweede systeem. Alexa blijft gewoon werken.
+Can you control your lights through Alexa from the Pi? Not really: Amazon offers no local API, only cloud workarounds
+that break regularly. The smart alternative is **Matter multi-admin**. A Matter device can be paired with several
+systems at the same time. In the Alexa app you request a pairing code for the light under *Other assistants and apps*,
+and use it to add the light to a second system. Alexa keeps working as before.
 
-Dat tweede systeem werd **Home Assistant**, dat al in Docker op de Pi draaide. Daarnaast kwam de **Matter Server**:
-een aparte container die de Matter-communicatie verzorgt. Beide draaien op het host-netwerk, want Matter heeft IPv6
-en mDNS op het lokale netwerk nodig.
+That second system became **Home Assistant**, which was already running in Docker on the Pi. Next to it came the
+**Matter Server**: a separate container that handles the Matter communication. Both run on the host network, because
+Matter needs IPv6 and mDNS on the local network.
 
-Normaal koppel je een Matter-apparaat aan Home Assistant via de telefoon-app. Dat was hier niet nodig: Claude stuurde
-de koppelcode rechtstreeks naar de websocket-API van de Matter Server. Een paar seconden later:
+Normally you pair a Matter device with Home Assistant through the phone app. That wasn't needed here: Claude sent the
+pairing code straight to the Matter Server's websocket API. A few seconds later:
 
 ```
 OK node_id: 1 available: True
-fabrikant SwitchBot
+vendor SwitchBot
 product SwitchBot RGBICWW Floor Lamp
 ```
 
-## Stap 3: zelf bouwen of een Home Assistant-dashboard?
+## Step 3: build my own app or use a Home Assistant dashboard?
 
-Mijn oorspronkelijke plan was een eigen app. Maar Home Assistant heeft al alles in huis: tegels met
-helderheidsschuiven, weerkaarten, klokken. Dus werd het een **Home Assistant-dashboard**, door Claude volledig via de
-API opgebouwd en afgestemd op de 1280×800 van mijn scherm:
+My original plan was a custom app. But Home Assistant already has everything you need: tiles with brightness
+sliders, weather cards, clocks. So it became a **Home Assistant dashboard**, built entirely by Claude through the API
+and tuned to my screen's 1280×800 resolution:
 
-- **Links:** een grote klok met datum en het weer met een verwachting voor vijf dagen
-- **Rechts:** de vloerlamp en een Elgato-lamp met helderheidsschuif, en een knop *Alles uit*
+- **Left:** a big clock with the date, and the weather with a five-day forecast
+- **Right:** the floor lamp and an Elgato light with brightness sliders, and an *All off* button
 
-## Stap 4: een klok die echt groot is
+## Step 4: a clock that's actually big
 
-De ingebouwde klokkaart van Home Assistant wordt wel hoger als je hem groter maakt, maar de cijfers groeien niet mee.
-Daarom schreef Claude een eigen kaart van een paar tientallen regels JavaScript: `groot-klok-card`. Het trucje zit in
-**CSS container queries**: de lettergrootte is een percentage van de hoogte én breedte van de kaart.
+Home Assistant's built-in clock card gets taller when you make it bigger, but the digits don't grow along with it.
+So Claude wrote a custom card of a few dozen lines of JavaScript: `big-clock-card`. The trick is **CSS container
+queries**: the font size is a percentage of the card's height and width.
 
 ```css
-.wrap  { container-type: size; }
-.tijd  { font-size: min(62cqh, 34cqw); }
+.wrap { container-type: size; }
+.time { font-size: min(62cqh, 34cqw); }
 ```
 
-Hoe groot je de kaart in het dashboard ook maakt, de tijd vult hem altijd netjes.
+However large you make the card on the dashboard, the time always fills it nicely.
 
-## Stap 5: kioskmodus
+## Step 5: kiosk mode
 
-Een "app op de voorgrond" maak je op een Pi het makkelijkst met Chromium in **kioskmodus**: schermvullend, zonder
-adresbalk. Met de plugin [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) verdwijnen ook de menubalk en zijbalk
-van Home Assistant. Een klein script wacht na het opstarten tot Home Assistant bereikbaar is en start dan Chromium.
-Het staat in de autostart van labwc, de Wayland-omgeving van Raspberry Pi OS.
+The easiest way to get an "app in the foreground" on a Pi is Chromium in **kiosk mode**: full screen, no address bar.
+The [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) plugin also hides Home Assistant's header and sidebar. A
+small script waits after boot until Home Assistant is reachable and then starts Chromium. It's launched from the
+autostart of labwc, the Wayland desktop of Raspberry Pi OS.
 
-Twee dingen waar ik tegenaan liep:
+Two things I ran into:
 
-1. **Wachtwoord vergeten.** Het account van Home Assistant had ik een maand eerder aangemaakt. Claude zette het
-   wachtwoord opnieuw met `hass --script auth change_password`, na Home Assistant even te stoppen.
-2. **Geen terugknop.** Op het inlogscherm tikte ik per ongeluk op het logo, en ineens stond de website van Home
-   Assistant schermvullend op mijn Pi, zonder weg terug. De oplossing: het script draait via `lwrespawn`. Sluit je
-   Chromium (**Alt+F4**), dan start het binnen een paar seconden opnieuw op het dashboard.
+1. **Forgotten password.** I had created the Home Assistant account a month earlier. Claude reset the password with
+   `hass --script auth change_password`, after briefly stopping Home Assistant.
+2. **No back button.** On the login screen I accidentally tapped the logo, and suddenly the Home Assistant website
+   filled my Pi's screen, with no way back. The fix: the script runs through `lwrespawn`. Close Chromium (**Alt+F4**)
+   and it restarts on the dashboard within a few seconds.
 
-## Het resultaat
+## The result
 
-Eén middag later staat er naast mijn bureau een lichtknop met een grote klok en het weer voor Papendrecht. De lampen
-reageren direct, en via Alexa werken ze ook nog gewoon.
+One afternoon later there's a light switch next to my desk with a big clock and the weather for Papendrecht. The
+lights respond instantly, and they still work through Alexa too.
 
-Wat ik ervan geleerd heb:
+What I learned:
 
-- **Matter multi-admin is de sleutel.** Je hoeft niet te kiezen tussen Alexa en Home Assistant.
-- **Begin met wat er al is.** Een Home Assistant-dashboard was sneller en mooier dan een eigen app.
-- **Een AI-assistent in de terminal is ideaal voor dit soort klussen.** Docker, YAML, API's en een stukje
-  JavaScript: Claude deed het werk, ik hoefde alleen de koppelcode en het toegangstoken aan te leveren. Elke stap
-  staat ook netjes in mijn logboek.
+- **Matter multi-admin is the key.** You don't have to choose between Alexa and Home Assistant.
+- **Start with what's already there.** A Home Assistant dashboard was quicker and better looking than a custom app.
+- **An AI assistant in the terminal is ideal for jobs like this.** Docker, YAML, APIs and a bit of JavaScript: Claude
+  did the work, I only had to provide the pairing code and the access token. Every step is neatly recorded in my log
+  as well.
 
-## Zelf bouwen?
+## Build it yourself?
 
-Alle code staat op GitHub: [pi-touchscreen-dashboard](https://github.com/esloof/pi-touchscreen-dashboard).
-Daar vind je de Docker Compose-configuratie, de klokkaart, het dashboard en de scripts om een Matter-lamp te koppelen
-en de kiosk te starten.
+All the code is on GitHub: [pi-touchscreen-dashboard](https://github.com/esloof/pi-touchscreen-dashboard).
+There you'll find the Docker Compose configuration, the clock card, the dashboard and the scripts to pair a Matter
+light and start the kiosk.

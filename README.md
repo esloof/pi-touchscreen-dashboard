@@ -1,34 +1,34 @@
-# Raspberry Pi touchscreen-dashboard voor Matter-lampen
+# Raspberry Pi touchscreen dashboard for Matter lights
 
-Een schermvullend Home Assistant-dashboard op een Raspberry Pi 5 met een 10,1-inch touchscreen (1280×800):
-grote klok, weer en aanraakknoppen voor Matter-lampen. De lampen blijven ook gewoon in Alexa werken (Matter multi-admin).
+A full-screen Home Assistant dashboard on a Raspberry Pi 5 with a 10.1-inch touchscreen (1280×800):
+a big clock, the weather and touch buttons for Matter lights. The lights keep working in Alexa as well (Matter multi-admin).
 
-![Het dashboard op het touchscreen](images/touchscreen-dashboard.png)
+![The dashboard on the touchscreen](images/touchscreen-dashboard.png)
 
-Het verhaal achter dit project staat in [BLOG.md](BLOG.md).
+The story behind this project is in [BLOG.md](BLOG.md).
 
-## Wat zit erin
+## What's inside
 
-| Pad | Wat |
+| Path | What |
 |---|---|
-| `docker-compose.yml` | Home Assistant + Matter Server (host-netwerk, arm64) |
-| `homeassistant/www/groot-klok-card.js` | Eigen klokkaart waarvan tijd en datum meeschalen met de kaartgrootte |
-| `homeassistant/dashboards/touchscreen.yaml` | De dashboardindeling (sections-weergave, 2 kolommen) |
-| `scripts/matter_commission.py` | Matter-apparaat koppelen met een koppelcode, zonder telefoon-app |
-| `scripts/push_dashboard.py` | Dashboard + resources in Home Assistant zetten via de websocket-API |
-| `kiosk/kiosk.sh` | Chromium in kioskmodus starten zodra Home Assistant bereikbaar is |
-| `kiosk/labwc-autostart.example` | Automatisch starten bij inloggen (Raspberry Pi OS, labwc/Wayland) |
+| `docker-compose.yml` | Home Assistant + Matter Server (host network, arm64) |
+| `homeassistant/www/big-clock-card.js` | Custom clock card whose time and date scale with the card size |
+| `homeassistant/dashboards/touchscreen.yaml` | The dashboard layout (sections view, 2 columns) |
+| `scripts/matter_commission.py` | Commission a Matter device with a pairing code, no phone app needed |
+| `scripts/push_dashboard.py` | Push the dashboard + resources to Home Assistant via the websocket API |
+| `kiosk/kiosk.sh` | Start Chromium in kiosk mode as soon as Home Assistant is reachable |
+| `kiosk/labwc-autostart.example` | Start automatically at login (Raspberry Pi OS, labwc/Wayland) |
 
-## Benodigd
+## Requirements
 
-- Raspberry Pi 5 met Raspberry Pi OS (Debian 13 "trixie", 64-bit, labwc-bureaublad)
-- Docker met Compose
-- Een touchscreen (hier 1280×800 via HDMI + USB-touch)
-- Matter-lampen via wifi (hier een SwitchBot RGBICWW Floor Lamp), nu gekoppeld aan bijvoorbeeld Alexa
+- Raspberry Pi 5 running Raspberry Pi OS (Debian 13 "trixie", 64-bit, labwc desktop)
+- Docker with Compose
+- A touchscreen (here 1280×800 via HDMI + USB touch)
+- Wi-Fi Matter lights (here a SwitchBot RGBICWW Floor Lamp), currently paired with e.g. Alexa
 
-## Installatie
+## Installation
 
-**1. Containers starten**
+**1. Start the containers**
 
 ```bash
 git clone https://github.com/esloof/pi-touchscreen-dashboard.git
@@ -37,60 +37,60 @@ mkdir -p config/homeassistant config/matter-server
 docker compose up -d
 ```
 
-Open `http://<ip-van-de-pi>:8123`, maak een account aan en voeg de integratie **Matter** toe
-(adres `ws://localhost:5580/ws`).
+Open `http://<pi-ip-address>:8123`, create an account and add the **Matter** integration
+(address `ws://localhost:5580/ws`).
 
-**2. Lamp koppelen (multi-admin)**
+**2. Pair the light (multi-admin)**
 
-Vraag in de Alexa-app een koppelcode op: lamp → Instellingen → *Andere assistenten en apps*. Dan:
+Get a pairing code in the Alexa app: light → Settings → *Other assistants and apps*. Then:
 
 ```bash
-docker exec -i matter-server python3 - <koppelcode> < scripts/matter_commission.py
+docker exec -i matter-server python3 - <pairing-code> < scripts/matter_commission.py
 ```
 
-De lamp verschijnt daarna als `light.*` in Home Assistant.
+The light then shows up as `light.*` in Home Assistant.
 
-**3. Kaarten installeren**
+**3. Install the cards**
 
 ```bash
-cp homeassistant/www/groot-klok-card.js config/homeassistant/www/
+cp homeassistant/www/big-clock-card.js config/homeassistant/www/
 curl -L -o config/homeassistant/www/kiosk-mode.js \
   https://github.com/NemesisRE/kiosk-mode/releases/download/v16.1.0/kiosk-mode.js
 ```
 
-**4. Dashboard plaatsen**
+**4. Push the dashboard**
 
-Pas in `homeassistant/dashboards/touchscreen.yaml` de `entity_id`'s aan naar je eigen lampen. Maak in Home Assistant een
-*langlevend toegangstoken* (profiel → Beveiliging) en zet het dashboard erin:
+Change the `entity_id`s in `homeassistant/dashboards/touchscreen.yaml` to your own lights. Create a
+*long-lived access token* in Home Assistant (profile → Security) and push the dashboard:
 
 ```bash
 docker cp homeassistant/dashboards/touchscreen.yaml homeassistant:/tmp/touchscreen.yaml
 docker exec -i -e HA_TOKEN="<token>" homeassistant python3 - /tmp/touchscreen.yaml < scripts/push_dashboard.py
 ```
 
-Het script registreert ook de twee kaarten als resource.
+The script also registers both cards as dashboard resources.
 
-**5. Kioskmodus**
+**5. Kiosk mode**
 
 ```bash
 echo "/usr/bin/lwrespawn $PWD/kiosk/kiosk.sh &" >> ~/.config/labwc/autostart
 ```
 
-Log de eerste keer op het touchscreen in met *Ingelogd blijven* aangevinkt. Zit je vast (geen terugknop in kioskmodus)?
-**Alt+F4** sluit Chromium en `lwrespawn` start het direct opnieuw op het dashboard. Voeg `?disable_km` aan de URL toe
-om de menubalk van Home Assistant tijdelijk terug te krijgen.
+The first time, log in on the touchscreen with *Keep me logged in* checked. Stuck somewhere (kiosk mode has no back
+button)? **Alt+F4** closes Chromium and `lwrespawn` immediately restarts it on the dashboard. Add `?disable_km` to the
+URL to temporarily bring back the Home Assistant header and sidebar.
 
-## Grote klok gebruiken in een ander dashboard
+## Using the big clock in another dashboard
 
 ```yaml
-type: custom:groot-klok-card
+type: custom:big-clock-card
 grid_options:
   columns: 12
   rows: 7
 ```
 
-De cijfers schalen met CSS container queries mee met de hoogte en breedte van de kaart.
+The digits scale with the card's height and width using CSS container queries.
 
-## Licentie
+## License
 
-MIT, zie [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

@@ -1,11 +1,11 @@
-"""Koppel een Matter-apparaat aan de Matter Server met een koppelcode.
+"""Commission a Matter device to the Matter Server using a pairing code.
 
-De code haal je uit de app van je huidige ecosysteem (bijv. Alexa-app ->
-apparaat -> Instellingen -> "Andere assistenten en apps"). Zo blijft het
-apparaat ook in dat ecosysteem werken (Matter multi-admin).
+Get the code from the app of your current ecosystem (e.g. Alexa app ->
+device -> Settings -> "Other assistants and apps"). The device keeps working
+in that ecosystem as well (Matter multi-admin).
 
-Gebruik (draait in de matter-server-container, die heeft aiohttp):
-  docker exec -i matter-server python3 - <code> < scripts/matter_commission.py
+Usage (runs inside the matter-server container, which has aiohttp):
+  docker exec -i matter-server python3 - <pairing-code> < scripts/matter_commission.py
 """
 import asyncio
 import sys
@@ -23,19 +23,19 @@ async def main(code: str) -> None:
             await ws.send_json({
                 "message_id": "1",
                 "command": "commission_with_code",
-                "args": {"code": code, "network_only": True},  # wifi/ethernet-apparaat
+                "args": {"code": code, "network_only": True},  # Wi-Fi/Ethernet device
             })
             while True:
                 msg = await ws.receive_json(timeout=300)
                 if msg.get("message_id") != "1":
                     continue
                 if "error_code" in msg:
-                    sys.exit(f"Mislukt: {msg.get('error_code')} {msg.get('details')}")
-                print("Gekoppeld als node", msg["result"]["node_id"])
+                    sys.exit(f"Failed: {msg.get('error_code')} {msg.get('details')}")
+                print("Commissioned as node", msg["result"]["node_id"])
                 return
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Gebruik: matter_commission.py <koppelcode>")
+        sys.exit("Usage: matter_commission.py <pairing-code>")
     asyncio.run(main(sys.argv[1]))

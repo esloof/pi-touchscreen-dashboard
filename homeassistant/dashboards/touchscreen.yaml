@@ -1,19 +1,19 @@
-# Touchscreen-dashboard voor een 1280x800 scherm (Home Assistant "sections"-weergave).
-# Pas de entity_id's aan naar je eigen lampen en weerdienst.
-# Vereist de resources /local/groot-klok-card.js en /local/kiosk-mode.js (zie README).
+# Touchscreen dashboard for a 1280x800 screen (Home Assistant "sections" view).
+# Change the entity_ids to your own lights and weather entity.
+# Requires the resources /local/big-clock-card.js and /local/kiosk-mode.js (see README).
 title: Touchscreen
 views:
-  - title: Thuis
-    path: thuis
+  - title: Home
+    path: home
     type: sections
     max_columns: 2
     sections:
       - type: grid
         cards:
           - type: heading
-            heading: Nu
+            heading: Now
             icon: mdi:clock-outline
-          - type: custom:groot-klok-card
+          - type: custom:big-clock-card
             grid_options:
               columns: 12
               rows: 7
@@ -28,11 +28,11 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Verlichting
+            heading: Lights
             icon: mdi:lightbulb-group
           - type: tile
-            entity: light.vloerlamp
-            name: Vloerlamp
+            entity: light.floor_lamp
+            name: Floor lamp
             icon: mdi:floor-lamp
             features_position: bottom
             features:
@@ -51,14 +51,14 @@ views:
               columns: 12
               rows: 4
           - type: button
-            name: Alles uit
+            name: All off
             icon: mdi:lightbulb-off-outline
             tap_action:
               action: perform-action
               perform_action: light.turn_off
               target:
                 entity_id:
-                  - light.vloerlamp
+                  - light.floor_lamp
                   - light.elgato
             grid_options:
               columns: 12
