@@ -5,6 +5,10 @@ a big clock, the weather and touch buttons for Matter lights. The lights keep wo
 
 ![The dashboard on the touchscreen](images/touchscreen-dashboard.png)
 
+**See it in action** (20-second video on YouTube):
+
+[![Watch the video: switching a Matter light from the touchscreen](images/video-thumbnail.jpg)](https://www.youtube.com/shorts/TUBwDQ_zK5I)
+
 The story behind this project is in [BLOG.md](BLOG.md).
 
 ## What's inside

@@ -4,6 +4,8 @@
 
 ![The dashboard on the 10-inch touchscreen](images/touchscreen-dashboard.png)
 
+*See it in action: [watch the 20-second video on YouTube](https://www.youtube.com/shorts/TUBwDQ_zK5I).*
+
 Next to my desk sits a Raspberry Pi 5 with a 10-inch touchscreen. That screen wasn't doing much. I control my
 SwitchBot floor lamp with Alexa, but sometimes you just want a button. The goal: **a full-screen app on the
 touchscreen to switch my lights on and off**, with the time and the weather alongside.
